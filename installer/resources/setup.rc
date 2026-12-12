@@ -1,0 +1,41 @@
+//  =============================================================================
+//   SlexionSetup - Win32 资源脚本 (setup.rc)
+//  -----------------------------------------------------------------------------
+//   · 图标：ID 1 / RT_ICON —— 资源管理器与任务栏优先取"编号最小的 ICON"，
+//     因此这里用 1；与 VERSIONINFO（类型不同）不冲突。
+//   · 版本信息：与主程序保持同一 ProductName / Publisher，方便"应用和功能"里识别。
+//   · 清单**不在这里**：见 manifest.rc 的说明（MinGW 与 MSVC 嵌入机制不同，
+//     同时写会出现两份 ID=1 的 MANIFEST，MSVC 报 CVT1100）。
+//   · 文本一律 ASCII：rc.exe / windres 按系统 ANSI 代码页读取本文件。
+//  =============================================================================
+
+1 ICON "slexion.ico"
+
+1 VERSIONINFO
+FILEVERSION     0,4,0,0
+PRODUCTVERSION  0,4,0,0
+FILEFLAGSMASK   0x3fL
+FILEFLAGS       0x0L
+FILEOS          0x40004L   // VOS_NT_WINDOWS32
+FILETYPE        0x1L       // VFT_APP
+FILESUBTYPE     0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404B0"
+        BEGIN
+            VALUE "CompanyName",      "Slexion"
+            VALUE "FileDescription",  "SlexionTools Setup - Installer / Uninstaller"
+            VALUE "FileVersion",      "0.4.0.0"
+            VALUE "InternalName",     "SlexionSetup"
+            VALUE "OriginalFilename", "SlexionToolsSetup.exe"
+            VALUE "ProductName",      "SlexionTools"
+            VALUE "ProductVersion",   "0.4.0.0"
+            VALUE "LegalCopyright",   "Copyright (C) 2026 Slexion"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0804, 1200
+    END
+END

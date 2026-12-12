@@ -1,0 +1,14 @@
+// =============================================================================
+//  SlexionSetup - 应用程序清单资源脚本 (manifest.rc)
+//  ----------------------------------------------------------------------------
+//  【仅 MinGW 使用】由 installer/CMakeLists.txt 条件加入 target SOURCES。
+//  MSVC 下不能加：链接器已用 /MANIFESTINPUT + /MANIFEST:EMBED 合入同一份清单，
+//  再写这个 .rc 会出现两份 ID=1 MANIFEST → CVTRES fatal error CVT1100。
+//
+//  MinGW 的 windres **不会**自动处理 .manifest，必须显式声明成
+//  ID=1 / RT_MANIFEST，否则 exe 里根本没有清单（DPI 感知失效且无任何报错）。
+//
+//  资源编号：1 = CREATEPROCESS_MANIFEST_RESOURCE_ID，24 = RT_MANIFEST
+// =============================================================================
+
+1 24 "app.manifest"

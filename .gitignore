@@ -1,0 +1,45 @@
+# ---------------------------------------------------------------------------
+#  SlexionTools - Git 忽略规则
+# ---------------------------------------------------------------------------
+
+# 构建产物
+build/
+build-*/
+out/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+*.ninja
+.ninja_deps
+.ninja_log
+*.vcxproj
+*.vcxproj.*
+*.sln
+
+# 编译中间文件
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.a
+*.dll
+*.exe
+*.res
+moc_*.cpp
+qrc_*.cpp
+ui_*.h
+*.moc
+
+# Qt Creator / 编辑器
+*.user
+*.user.*
+*.autosave
+.vscode/
+.idea/
+*.swp
+
+# 注册表备份（可能包含敏感信息，不进入仓库）
+*.reg

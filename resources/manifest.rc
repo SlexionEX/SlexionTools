@@ -1,0 +1,22 @@
+// =============================================================================
+//  SlexionTools - 应用程序清单资源脚本 (manifest.rc)
+//  ---------------------------------------------------------------------------
+//  【本文件仅 MinGW 工具链使用】—— 由 CMakeLists.txt 条件加入 target SOURCES
+//   （MSVC 下**不加**本文件，否则会出现两份 ID=1 的 MANIFEST 资源，
+//     链接时报 CVTRES : fatal error CVT1100: 资源重复 MANIFEST）
+//
+//  【为什么需要它】
+//    · MSVC：链接器通过 /MANIFESTINPUT + /MANIFEST:EMBED 直接把 .manifest 合入 exe；
+//    · MinGW：windres 不会自动处理 .manifest，必须由 .rc 显式声明成 RT_MANIFEST 资源。
+//    两者结果一致，都是把 resources/app.manifest 嵌成 ID=1 / RT_MANIFEST。
+//
+//  【本文件注释使用中文是安全的】
+//    windres 按字节读取本文件，`//` 行注释中的 UTF-8 多字节序列不含 0x0A/0x0D，
+//    不会截断注释（参见同目录 app.rc 的说明）。但**字符串字面量**仍须保持 ASCII。
+//
+//  资源编号说明：
+//    1  = CREATEPROCESS_MANIFEST_RESOURCE_ID（可执行文件清单固定使用 ID 1）
+//    24 = RT_MANIFEST（清单资源类型）
+// =============================================================================
+
+1 24 "app.manifest"

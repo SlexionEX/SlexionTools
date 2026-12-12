@@ -1,0 +1,31 @@
+<!DOCTYPE RCC>
+<!--
+    SlexionTools 资源清单
+    - 样式表模板：运行时通过 :/qss/cyberpunk.qss 读取，
+      再由 MainWindow::buildCyberpunkStyleSheet() 替换其中的 @TOKEN@ 主题变量。
+    说明：不要把二进制大文件放进来；图标等后续按需追加。
+-->
+<RCC version="1.0">
+    <qresource prefix="/qss">
+        <file alias="cyberpunk.qss">qss/cyberpunk.qss</file>
+    </qresource>
+    <!--
+        全透明图标：用于"移除快捷方式箭头 / NTFS 压缩蓝箭头"。
+        系统自带的 shell32.dll,-50 在 Win10/11 上渲染不出透明效果，
+        会导致箭头位置变黑、严重时整个图标变黑，因此改为自带一枚真正的透明 ICO，
+        由 tweakactions.cpp 在应用时释放到磁盘再写进 Shell Icons。
+
+        关键点：ICO 的 1bpp AND 掩码语义是**反的**（1=透明 / 0=不透明）。
+        只把彩色位图涂成透明、忘了 AND 掩码，结果仍然是整块黑 —— 这是本工程踩过的坑。
+        本文件里每一个尺寸的 AND 掩码都是全 1，且 XOR 位图全 0。
+        尺寸共 14 种：1/2/4/8/16/20/24/32/40/48/64/96/128/256。
+        重新生成用：python tools/make_blank_ico.py（脚本自带上述自检）。
+    -->
+    <qresource prefix="/icons">
+        <file alias="blank.ico">icons/blank.ico</file>
+        <!-- 应用图标：exe 里由 app.rc 嵌入（资源管理器用），
+             这里再打一份进 Qt 资源，供 QApplication::setWindowIcon 使用
+             （任务栏 / Alt-Tab / 窗口左上角取的是窗口图标，不是 exe 图标）。 -->
+        <file alias="slexion.ico">icons/slexion.ico</file>
+    </qresource>
+</RCC>

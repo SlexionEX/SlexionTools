@@ -1,0 +1,40 @@
+//  SlexionTools 单文件安装包 —— 启动壳资源
+//  · 图标 ID 1：资源管理器与任务栏取编号最小的 ICON
+//  · 版本信息：与 SlexionToolsSetup.exe 保持同一 Publisher / ProductName
+//  · 清单 ID 1 类型 24：启用 Common Controls 6（进度条才是现代外观）+ asInvoker
+//  · 这里**不放载荷**。载荷由 build_sfx.py 追加在 exe 尾部（32 字节 trailer 定位），
+//    与 D:\Project\Chromium\dist 的自解压同一做法，资源段保持轻量。
+//  文本一律 ASCII：windres 按系统 ANSI 代码页读取
+
+1 ICON "slexion.ico"
+
+1 VERSIONINFO
+FILEVERSION     0,3,0,0
+PRODUCTVERSION  0,3,0,0
+FILEFLAGSMASK   0x3fL
+FILEFLAGS       0x0L
+FILEOS          0x40004L
+FILETYPE        0x1L
+FILESUBTYPE     0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404B0"
+        BEGIN
+            VALUE "CompanyName",      "Slexion"
+            VALUE "FileDescription",  "Slexion Tools 0.3.0 Setup (single-file offline)"
+            VALUE "FileVersion",      "0.3.0.0"
+            VALUE "InternalName",     "SlexionToolsSetupBundle"
+            VALUE "LegalCopyright",   "Copyright (C) Slexion"
+            VALUE "OriginalFilename", "SlexionTools_0.3.0_x64_Setup.exe"
+            VALUE "ProductName",      "Slexion Tools"
+            VALUE "ProductVersion",   "0.3.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x804, 1200
+    END
+END
+
+1 24 "stub.manifest"

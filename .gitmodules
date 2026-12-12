@@ -1,0 +1,4 @@
+[submodule "third_party/Fluent-Qt"]
+	path = third_party/Fluent-Qt
+	url = https://github.com/calvinhxx/Fluent-Qt.git
+	branch = v1.9.1

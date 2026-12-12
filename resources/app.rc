@@ -1,0 +1,60 @@
+//  =============================================================================
+//   SlexionTools - Win32 资源脚本 (app.rc)
+//  -----------------------------------------------------------------------------
+//   【为什么内容全部使用英文】
+//     rc.exe / windres 默认按系统 ANSI 代码页读取本文件，写入中文字面量容易产生
+//     乱码。这里只保留 ASCII，中文界面文本一律放在 C++ 源码中（源码通过 CMake
+//     的 /utf-8 选项保证按 UTF-8 解析）。
+//
+//   【清单为什么不在这里嵌入 —— 重要】
+//     本文件**刻意不包含** `1 24 "app.manifest"`。
+//     原因：Qt 的 qt_standard_project_setup() 会自动为 Windows 可执行文件生成一份
+//     清单（_qt_internal_finalize_windows_app）。它的逻辑是：
+//        · 若 target 的 SOURCES 中已存在 *.manifest  → 跳过自己那份，完全由项目接管；
+//        · 否则 → 生成 <target>.exe.manifest 并注入，同时 MSVC 下加 /MANIFEST:NO。
+//     因此本项目在 CMakeLists.txt 中把 resources/app.manifest 直接加入 target
+//     SOURCES，由 CMake 统一完成嵌入：
+//        · MSVC  → 以 /MANIFESTINPUT + /MANIFEST:EMBED 方式合入
+//        · MinGW → 由 windres 编译成 RT_MANIFEST 资源
+//     若同时又在 .rc 里写 `1 24 "app.manifest"`，就会出现两份 ID=1 的 MANIFEST
+//     资源，MSVC 链接时报错：CVTRES : fatal error CVT1100: 资源重复 MANIFEST。
+//
+//   【本文件保留的资源】
+//     VERSIONINFO —— 文件属性页中显示的版本信息（右键 → 属性 → 详细信息）。
+//     ICON        —— 应用图标（资源管理器 / 任务栏 / 快捷方式都取它）。
+//                    ID 必须是"该类型下最小的编号"，Windows 才认；这里用 1。
+//                    与 VERSIONINFO 同为 1 不冲突——资源编号按类型隔离。
+//                    图标由 tools/make_app_icon.py 从 AI 主图裁切导出（10 种尺寸）。
+//  =============================================================================
+
+1 ICON "icons/slexion.ico"
+
+// ---------------------------- 版本信息 ----------------------------
+1 VERSIONINFO
+FILEVERSION     0,4,0,0
+PRODUCTVERSION  0,4,0,0
+FILEFLAGSMASK   0x3fL
+FILEFLAGS       0x0L
+FILEOS          0x40004L   // VOS_NT_WINDOWS32
+FILETYPE        0x1L       // VFT_APP
+FILESUBTYPE     0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404B0"   // 0804 = en-US / 04B0 = Unicode
+        BEGIN
+            VALUE "CompanyName",      "Slexion"
+            VALUE "FileDescription",  "SlexionTools - Windows 10/11 Tuning Tool (Fluent UI)"
+            VALUE "FileVersion",      "0.4.0.0"
+            VALUE "InternalName",     "SlexionTools"
+            VALUE "OriginalFilename", "SlexionTools.exe"
+            VALUE "ProductName",      "SlexionTools"
+            VALUE "ProductVersion",   "0.4.0.0"
+            VALUE "LegalCopyright",   "Copyright (C) 2026 Slexion"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0804, 1200
+    END
+END

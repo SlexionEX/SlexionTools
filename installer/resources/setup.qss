@@ -1,0 +1,388 @@
+/* ============================================================================
+ *  SlexionSetup - 赛博朋克主题样式表
+ * ----------------------------------------------------------------------------
+ *  与主程序 SlexionTools 的 skin 同源（同一套色值），因此安装程序与主程序看起来
+ *  是同一个产品：
+ *      底色    #05070F → #0A0616 斜向渐变（由 InstallerWindow::paintEvent 绘制）
+ *      主霓虹  电子青  #00F0FF
+ *      副霓虹  洋红    #FF2D95
+ *      正文    淡青白  #D6F5FF / 次要 #7C93B0
+ *
+ *  【限制】Qt 样式表不支持 box-shadow / text-shadow，真正的"外发光"只能在
+ *  QPainter 里画（见 neonwidgets.cpp 的进度条与步骤导轨）。这里用
+ *  「亮色描边 + 半透明同色填充」来模拟发光质感。
+ * ==========================================================================*/
+
+/* ---------------------------------------------------------------------------
+ *  全局
+ * -------------------------------------------------------------------------*/
+QWidget {
+    color: #D6F5FF;
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", sans-serif;
+    font-size: 13px;
+}
+
+/* 窗口本体：背景由 paintEvent 画（渐变 + 网格 + 角标），这里保持透明 */
+QWidget#SetupRoot {
+    background: transparent;
+}
+
+/* ---------------------------------------------------------------------------
+ *  顶部自定义标题栏（无边框窗口）
+ * -------------------------------------------------------------------------*/
+QWidget#ChromeBar {
+    background: transparent;
+}
+
+QLabel#BrandTitle {
+    font-family: "Consolas", "Cascadia Mono", monospace;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: #00F0FF;
+}
+
+QLabel#BrandMeta {
+    font-family: "Consolas", "Cascadia Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: #46566E;
+}
+
+QPushButton#ChromeButton,
+QPushButton#ChromeClose {
+    background: transparent;
+    border: none;
+    color: #7C93B0;
+    font-size: 14px;
+    padding: 0;
+    min-width: 34px;
+    max-width: 34px;
+    min-height: 26px;
+    max-height: 26px;
+}
+
+QPushButton#ChromeButton:hover {
+    color: #00F0FF;
+    background: rgba(0, 240, 255, 0.10);
+}
+
+QPushButton#ChromeClose:hover {
+    color: #FFFFFF;
+    background: #FF2D95;
+}
+
+QFrame#Divider {
+    background: rgba(0, 240, 255, 0.14);
+    border: none;
+    max-height: 1px;
+    min-height: 1px;
+}
+
+/* ---------------------------------------------------------------------------
+ *  文字层级
+ * -------------------------------------------------------------------------*/
+QLabel#PageTitle {
+    font-size: 21px;
+    font-weight: 600;
+    color: #EAFBFF;
+}
+
+QLabel#PageSubtitle {
+    font-size: 12px;
+    color: #7C93B0;
+}
+
+QLabel#Body {
+    font-size: 12.5px;
+    color: #A8C2DA;
+}
+
+QLabel#Muted {
+    font-size: 11.5px;
+    color: #7C93B0;
+}
+
+QLabel#Mono {
+    font-family: "Consolas", "Cascadia Mono", monospace;
+    font-size: 11px;
+    color: #7C93B0;
+}
+
+/* 警告 / 提示 */
+QLabel#Warning {
+    font-size: 12px;
+    color: #FFC24B;
+    background: rgba(255, 122, 0, 0.08);
+    border: 1px solid rgba(255, 122, 0, 0.38);
+    border-radius: 4px;
+    padding: 8px 10px;
+}
+
+QLabel#Note {
+    font-size: 11.5px;
+    color: #8FB4D6;
+    background: rgba(0, 240, 255, 0.05);
+    border-left: 2px solid rgba(0, 240, 255, 0.55);
+    padding: 7px 10px;
+}
+
+/* ---------------------------------------------------------------------------
+ *  信息卡片（欢迎页的三块规格）
+ * -------------------------------------------------------------------------*/
+QFrame#InfoCard {
+    background: rgba(13, 19, 33, 0.86);
+    border: 1px solid rgba(0, 240, 255, 0.14);
+    border-radius: 4px;
+}
+
+QLabel#InfoKey {
+    font-family: "Consolas", "Cascadia Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: #46566E;
+}
+
+QLabel#InfoValue {
+    font-family: "Consolas", "Cascadia Mono", monospace;
+    font-size: 15px;
+    font-weight: 600;
+    color: #00F0FF;
+}
+
+/* ---------------------------------------------------------------------------
+ *  输入框（安装路径）
+ * -------------------------------------------------------------------------*/
+QLineEdit#PathEdit {
+    background: rgba(6, 10, 20, 0.92);
+    border: 1px solid rgba(0, 240, 255, 0.24);
+    border-radius: 3px;
+    padding: 8px 10px;
+    font-family: "Consolas", "Cascadia Mono", monospace;
+    font-size: 12px;
+    color: #D6F5FF;
+    selection-background-color: rgba(0, 240, 255, 0.30);
+    selection-color: #FFFFFF;
+}
+
+QLineEdit#PathEdit:focus {
+    border: 1px solid rgba(0, 240, 255, 0.72);
+    background: rgba(8, 14, 26, 0.96);
+}
+
+QLineEdit#PathEdit:disabled {
+    color: #46566E;
+}
+
+/* ---------------------------------------------------------------------------
+ *  复选框（自绘勾选图）
+ * -------------------------------------------------------------------------*/
+QCheckBox {
+    spacing: 9px;
+    font-size: 12.5px;
+    color: #C6E2F2;
+}
+
+QCheckBox::indicator {
+    width: 16px;
+    height: 16px;
+    border: 1px solid rgba(0, 240, 255, 0.42);
+    border-radius: 2px;
+    background: rgba(0, 240, 255, 0.05);
+}
+
+QCheckBox::indicator:hover {
+    border: 1px solid rgba(0, 240, 255, 0.85);
+    background: rgba(0, 240, 255, 0.14);
+}
+
+QCheckBox::indicator:checked {
+    background: #00F0FF;
+    border: 1px solid #63F7FF;
+    image: url(:/img/check.png);
+}
+
+QCheckBox::indicator:checked:hover {
+    background: #63F7FF;
+}
+
+QCheckBox:disabled {
+    color: #46566E;
+}
+
+/* ---------------------------------------------------------------------------
+ *  按钮
+ * -------------------------------------------------------------------------*/
+QPushButton#Primary {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 rgba(0, 240, 255, 0.26),
+                                stop:1 rgba(0, 240, 255, 0.12));
+    border: 1px solid rgba(0, 240, 255, 0.78);
+    border-radius: 3px;
+    color: #EAFBFF;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 9px 22px;
+    min-width: 96px;
+}
+
+QPushButton#Primary:hover {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 rgba(0, 240, 255, 0.42),
+                                stop:1 rgba(0, 240, 255, 0.20));
+    border: 1px solid #63F7FF;
+}
+
+QPushButton#Primary:pressed {
+    background: rgba(0, 240, 255, 0.55);
+    color: #04121A;
+}
+
+QPushButton#Primary:disabled {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(0, 240, 255, 0.14);
+    color: #46566E;
+}
+
+QPushButton#Ghost {
+    background: transparent;
+    border: 1px solid rgba(0, 240, 255, 0.24);
+    border-radius: 3px;
+    color: #A8C2DA;
+    font-size: 12.5px;
+    padding: 9px 20px;
+    min-width: 88px;
+}
+
+QPushButton#Ghost:hover {
+    background: rgba(0, 240, 255, 0.08);
+    border: 1px solid rgba(0, 240, 255, 0.62);
+    color: #D6F5FF;
+}
+
+QPushButton#Ghost:pressed {
+    background: rgba(0, 240, 255, 0.18);
+}
+
+QPushButton#Ghost:disabled {
+    border: 1px solid rgba(0, 240, 255, 0.10);
+    color: #46566E;
+}
+
+/* 危险操作（取消安装 / 卸载） */
+QPushButton#Danger {
+    background: transparent;
+    border: 1px solid rgba(255, 45, 149, 0.45);
+    border-radius: 3px;
+    color: #FF6DB5;
+    font-size: 12.5px;
+    padding: 9px 20px;
+    min-width: 88px;
+}
+
+QPushButton#Danger:hover {
+    background: rgba(255, 45, 149, 0.14);
+    border: 1px solid #FF2D95;
+    color: #FFD3E8;
+}
+
+/* 禁用态必须一眼看得出"按不了" —— 否则一个亮着的按钮点下去没反应，
+   和"假装成功"是同一类问题（卸载页找不到安装目录时就是靠这条规则表达） */
+QPushButton#Danger:disabled {
+    background: rgba(10, 14, 24, 0.55);
+    border: 1px solid rgba(255, 45, 149, 0.12);
+    color: #5A4352;
+}
+
+/* 范围选择（可切换的两个胶囊） */
+QPushButton#ScopeButton {
+    background: rgba(13, 19, 33, 0.86);
+    border: 1px solid rgba(0, 240, 255, 0.14);
+    border-radius: 3px;
+    color: #7C93B0;
+    font-size: 12px;
+    padding: 8px 14px;
+    text-align: left;
+}
+
+QPushButton#ScopeButton:hover {
+    border: 1px solid rgba(0, 240, 255, 0.45);
+    color: #C6E2F2;
+}
+
+QPushButton#ScopeButton:checked {
+    border: 1px solid #00F0FF;
+    background: rgba(0, 240, 255, 0.12);
+    color: #EAFBFF;
+}
+
+/* ---------------------------------------------------------------------------
+ *  进度页
+ * -------------------------------------------------------------------------*/
+QLabel#Percent {
+    font-family: "Consolas", "Cascadia Mono", monospace;
+    font-size: 34px;
+    font-weight: 600;
+    color: #00F0FF;
+}
+
+QLabel#CurrentFile {
+    font-family: "Consolas", "Cascadia Mono", monospace;
+    font-size: 11px;
+    color: #7C93B0;
+}
+
+QPlainTextEdit#LogView {
+    background: rgba(4, 8, 16, 0.92);
+    border: 1px solid rgba(0, 240, 255, 0.12);
+    border-radius: 3px;
+    font-family: "Consolas", "Cascadia Mono", monospace;
+    font-size: 10.5px;
+    color: #6E8FB0;
+    padding: 6px;
+    selection-background-color: rgba(0, 240, 255, 0.28);
+}
+
+/* ---------------------------------------------------------------------------
+ *  底栏
+ * -------------------------------------------------------------------------*/
+QWidget#FooterBar {
+    background: rgba(6, 10, 18, 0.72);
+    border-top: 1px solid rgba(0, 240, 255, 0.10);
+}
+
+QLabel#FooterStatus {
+    font-family: "Consolas", "Cascadia Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.5px;
+    color: #46566E;
+}
+
+/* ---------------------------------------------------------------------------
+ *  滚动条（日志区）
+ * -------------------------------------------------------------------------*/
+QScrollBar:vertical {
+    background: transparent;
+    width: 8px;
+    margin: 0;
+}
+
+QScrollBar::handle:vertical {
+    background: rgba(0, 240, 255, 0.26);
+    border-radius: 4px;
+    min-height: 24px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background: rgba(0, 240, 255, 0.48);
+}
+
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical {
+    height: 0;
+}
+
+QScrollBar::add-page:vertical,
+QScrollBar::sub-page:vertical {
+    background: transparent;
+}

@@ -1,0 +1,548 @@
+/* ============================================================================
+ *  SlexionTools - 赛博朋克主题样式表（模板文件 resources/qss/cyberpunk.qss）
+ * ----------------------------------------------------------------------------
+ *  本文件通过 Qt 资源系统加载为 :/qss/cyberpunk.qss
+ *
+ *  【重要：这是一个"模板"】
+ *   文件中所有形如 @TOKEN@ 的占位符会在运行时被
+ *   MainWindow::buildCyberpunkStyleSheet() 替换为具体颜色值。
+ *   因此**不能**把本文件当普通 QSS 直接用，也不要在 Designer 里预览。
+ *   占位符清单见 mainwindow.cpp 的 cyberpunkTokens()。
+ *
+ *  【配色语言（赛博朋克 / Neon Noir）】
+ *     · 底色   近黑的深蓝紫（#05070F → #0A0616），带极轻微的斜向渐变
+ *     · 主霓虹 电子青  #00F0FF —— 用于焦点、选中、主操作按钮
+ *     · 副霓虹 洋红    #FF2D95 —— 用于标签、危险按钮描边
+ *     · 警示   电子黄  #FFE600 / 橙 #FF7A00 / 赤 #FF2D55（风险徽章阶梯）
+ *     · 文字   淡青白  #D6F5FF（正文）/ #7C93B0（次要）
+ *   所有"发光"效果由「亮色描边 + 半透明同色填充」模拟 —— Qt 样式表
+ *   不支持 box-shadow / text-shadow，因此不能真正做外发光，属已知取舍。
+ *
+ *  【与旧版 Mica 主题的差异】
+ *     · 不再需要 background: transparent —— 窗口是不透明的实色背景，
+ *       由本文件直接绘制，不依赖 DWM 背景材质。
+ *     · 不再有深/浅两套配色，赛博朋克本身即"深色 + 霓虹"，只有一套 token。
+ *
+ *  ！！风险警告！！
+ *   样式表只影响外观，不会修改注册表。但本工程后续新增的调优项会修改注册表，
+ *   修改注册表存在系统风险，高危操作可能导致系统异常，修改前务必备份。
+ * ==========================================================================*/
+
+/* ---------------------------------------------------------------------------
+ *  全局基础
+ * -------------------------------------------------------------------------*/
+QWidget {
+    color: @TEXT@;
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", sans-serif;
+    /* 字号由「杂项 → 界面字体大小」控制，token 在 mainwindow.cpp 注入 */
+    font-size: @FONT_SIZE@;
+}
+
+QToolTip {
+    background: #0B1220;
+    color: @CYAN@;
+    border: 1px solid @BORDER_STRONG@;
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+
+/* ---------------------------------------------------------------------------
+ *  顶层窗口：赛博朋克底 —— 深蓝黑到深紫黑的斜向渐变
+ *  （不再透明，因为已弃用 DWM Mica 背景材质）
+ *
+ *  窗口边框由 Windows 提供（本工程已移除"无边框 + 自绘标题栏"方案），
+ *  因此这里不再画额外的霓虹描边。
+ * -------------------------------------------------------------------------*/
+QMainWindow#MainWindowRoot,
+QWidget#MainWindowRoot,
+QDialog {
+    background: qlineargradient(x1:0, y1:0, x2:0.35, y2:1,
+                                stop:0 @GRAD_A@,
+                                stop:0.55 @GRAD_B@,
+                                stop:1 @GRAD_C@);
+}
+
+/* ---------------------------------------------------------------------------
+ *  左侧分类面板
+ * -------------------------------------------------------------------------*/
+QWidget#CategoryPanel {
+    background: @PANEL_BG@;
+    border-right: 1px solid @BORDER@;
+}
+
+QLabel#BrandTitle {
+    font-family: "Cascadia Mono", "Consolas", "Microsoft YaHei UI", monospace;
+    font-size: 19px;
+    font-weight: 700;
+    color: @CYAN@;
+}
+
+QLabel#BrandSubtitle {
+    font-size: 11px;
+    color: @TEXT_MUTED@;
+}
+
+QTreeWidget#CategoryTree {
+    background: transparent;
+    border: none;
+    outline: 0;
+    padding: 4px 0;
+}
+
+QTreeWidget#CategoryTree::item {
+    height: 30px;
+    border-radius: 3px;
+    border-left: 2px solid transparent;
+    padding-left: 6px;
+    color: @TEXT@;
+}
+
+QTreeWidget#CategoryTree::item:hover {
+    background: @HOVER@;
+    border-left: 2px solid @BORDER_STRONG@;
+}
+
+/* 选中：左侧霓虹竖条 + 青色文字，赛博朋克最常见的"激活态"表达 */
+QTreeWidget#CategoryTree::item:selected {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                stop:0 @SELECTION@,
+                                stop:1 transparent);
+    border-left: 2px solid @CYAN@;
+    color: @SELECTION_TEXT@;
+    font-weight: 600;
+}
+
+QTreeWidget#CategoryTree::branch {
+    background: transparent;
+}
+
+/* ---------------------------------------------------------------------------
+ *  右侧内容区
+ * -------------------------------------------------------------------------*/
+QScrollArea#OptionScroll {
+    background: transparent;
+    border: none;
+}
+
+QScrollArea#OptionScroll > QWidget {
+    background: transparent;
+}
+
+QScrollArea#OptionScroll > QWidget > QWidget {
+    background: transparent;
+}
+
+QWidget#OptionContainer {
+    background: transparent;
+}
+
+QLabel#PageTitle {
+    font-family: "Cascadia Mono", "Consolas", "Microsoft YaHei UI", monospace;
+    font-size: 21px;
+    font-weight: 700;
+    color: @CYAN@;
+    padding-bottom: 6px;
+    border-bottom: 1px solid @BORDER@;
+}
+
+QLabel#PageDescription {
+    color: @TEXT_MUTED@;
+    font-size: 12px;
+}
+
+QLabel#SectionTitle {
+    font-size: 14px;
+    font-weight: 700;
+    color: @MAGENTA@;
+}
+
+/* ---------------------------------------------------------------------------
+ *  调优项卡片
+ * -------------------------------------------------------------------------*/
+QFrame#TweakCard {
+    background: @CARD_BG@;
+    border: 1px solid @BORDER@;
+    border-radius: 4px;
+}
+
+QFrame#TweakCard:hover {
+    background: @CARD_BG_HOVER@;
+    border: 1px solid @BORDER_STRONG@;
+}
+
+QFrame#TweakCard:disabled {
+    background: @CARD_BG_DISABLED@;
+    border: 1px solid @BORDER_SOFT@;
+}
+
+QLabel#TweakTitle {
+    font-size: 13px;
+    font-weight: 600;
+    color: @TEXT@;
+}
+
+QLabel#TweakDescription {
+    color: @TEXT_MUTED@;
+}
+
+/* 注册表路径用等宽字体，像终端里的输出 */
+QLabel#RegPathLabel {
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 11px;
+    color: @PATH_FG@;
+}
+
+/* Win10 / Win11 差异说明 与 生效方式提示 */
+QLabel#PlatformNoteLabel {
+    font-size: 11px;
+    color: @TEXT_MUTED@;
+}
+
+/* 条目的「当前值」：用等宽字体 + 青绿色，和路径行区分开 */
+QLabel#StateLabel {
+    font-family: "Cascadia Mono", Consolas, "Microsoft YaHei UI", monospace;
+    font-size: 11px;
+    color: @STATE_FG@;
+}
+
+/* ---------------------------------------------------------------------------
+ *  风险徽章：颜色由 riskLevel 动态属性决定（0 安全 ~ 4 极高）
+ *  统一「半透明底 + 亮色描边 + 同色文字」的霓虹标签样式
+ * -------------------------------------------------------------------------*/
+QLabel#RiskBadge {
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+QLabel#RiskBadge[riskLevel="0"] {
+    background: @RISK_0_BG@;   color: @RISK_0_FG@;   border: 1px solid @RISK_0_BD@;
+}
+QLabel#RiskBadge[riskLevel="1"] {
+    background: @RISK_1_BG@;   color: @RISK_1_FG@;   border: 1px solid @RISK_1_BD@;
+}
+QLabel#RiskBadge[riskLevel="2"] {
+    background: @RISK_2_BG@;   color: @RISK_2_FG@;   border: 1px solid @RISK_2_BD@;
+}
+QLabel#RiskBadge[riskLevel="3"] {
+    background: @RISK_3_BG@;   color: @RISK_3_FG@;   border: 1px solid @RISK_3_BD@;
+}
+QLabel#RiskBadge[riskLevel="4"] {
+    background: @RISK_4_BG@;   color: @RISK_4_FG@;   border: 1px solid @RISK_4_BD@;
+}
+
+/* 需管理员 / 重启生效 小标签：洋红系，与风险徽章区分开 */
+QLabel#AdminTag,
+QLabel#RebootTag {
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-size: 11px;
+    background: @TAG_BG@;
+    color: @TAG_FG@;
+    border: 1px solid @TAG_BORDER@;
+}
+
+/* ---------------------------------------------------------------------------
+ *  输入控件（QCheckBox / QRadioButton / QSpinBox / QLineEdit / QComboBox）
+ * -------------------------------------------------------------------------*/
+QCheckBox,
+QRadioButton {
+    spacing: 7px;
+    color: @TEXT@;
+}
+
+QCheckBox::indicator,
+QRadioButton::indicator {
+    width: 16px;
+    height: 16px;
+}
+
+QCheckBox::indicator {
+    border: 1px solid @BORDER_STRONG@;
+    border-radius: 3px;
+    background: @INPUT_BG@;
+}
+
+QCheckBox::indicator:hover {
+    border: 1px solid @CYAN@;
+    background: @HOVER@;
+}
+
+/* 勾选态：整块霓虹青填充（Qt 样式表无法绘制对勾图形，实心块是最清晰的
+   表达；若后续想画对勾，需要引入一个 SVG/PNG 图标并加 Qt::Svg 依赖） */
+QCheckBox::indicator:checked {
+    background: @CYAN@;
+    border: 1px solid @CYAN_HOVER@;
+}
+
+QCheckBox::indicator:disabled,
+QRadioButton::indicator:disabled {
+    background: @BTN_DISABLED@;
+    border: 1px solid @BORDER_SOFT@;
+}
+
+QRadioButton::indicator {
+    border: 1px solid @BORDER_STRONG@;
+    border-radius: 8px;
+    background: @INPUT_BG@;
+}
+
+QRadioButton::indicator:hover {
+    border: 1px solid @CYAN@;
+}
+
+/* 选中态：用径向渐变画「亮心 + 暗环」，等效于霓虹圆点 */
+QRadioButton::indicator:checked {
+    border: 1px solid @CYAN@;
+    background: qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5,
+                                stop:0    @CYAN@,
+                                stop:0.45 @CYAN@,
+                                stop:0.52 @INPUT_BG@,
+                                stop:1    @INPUT_BG@);
+}
+
+QSpinBox,
+QLineEdit,
+QComboBox {
+    background: @INPUT_BG@;
+    border: 1px solid @BORDER@;
+    border-radius: 4px;
+    padding: 3px 8px;
+    color: @CYAN@;
+    font-family: "Cascadia Mono", Consolas, "Microsoft YaHei UI", monospace;
+    selection-background-color: @CYAN@;
+    selection-color: @ON_CYAN@;
+    min-height: 22px;
+}
+
+QSpinBox:focus,
+QLineEdit:focus,
+QComboBox:focus {
+    border: 1px solid @CYAN@;
+}
+
+QSpinBox:disabled,
+QLineEdit:disabled,
+QComboBox:disabled {
+    color: @TEXT_DISABLED@;
+    background: @BTN_DISABLED@;
+    border: 1px solid @BORDER_SOFT@;
+}
+
+/* 微调按钮：深色方块 + 用 border 拼出的三角形箭头（纯样式表实现，无需图片） */
+QSpinBox::up-button,
+QSpinBox::down-button {
+    width: 16px;
+    background: @BTN_BG@;
+    border-left: 1px solid @BORDER@;
+}
+
+QSpinBox::up-button {
+    subcontrol-origin: border;
+    subcontrol-position: top right;
+    border-top-right-radius: 3px;
+    border-bottom: 1px solid @BORDER_SOFT@;
+}
+
+QSpinBox::down-button {
+    subcontrol-origin: border;
+    subcontrol-position: bottom right;
+    border-bottom-right-radius: 3px;
+}
+
+QSpinBox::up-button:hover,
+QSpinBox::down-button:hover {
+    background: @BTN_HOVER@;
+}
+
+QSpinBox::up-arrow {
+    image: none;
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-bottom: 5px solid @CYAN@;
+}
+
+QSpinBox::down-arrow {
+    image: none;
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid @CYAN@;
+}
+
+QSpinBox::up-arrow:disabled,
+QSpinBox::down-arrow:disabled {
+    border-bottom-color: @TEXT_DISABLED@;
+    border-top-color: @TEXT_DISABLED@;
+}
+
+/* ---------------------------------------------------------------------------
+ *  按钮
+ * -------------------------------------------------------------------------*/
+QPushButton {
+    background: @BTN_BG@;
+    color: @CYAN@;
+    border: 1px solid @BORDER_STRONG@;
+    border-radius: 4px;
+    padding: 6px 16px;
+    min-height: 22px;
+    font-weight: 600;
+}
+
+QPushButton:hover {
+    background: @BTN_HOVER@;
+    border: 1px solid @CYAN@;
+    color: @CYAN_HOVER@;
+}
+
+QPushButton:pressed {
+    background: @BTN_PRESSED@;
+}
+
+QPushButton:disabled {
+    background: @BTN_DISABLED@;
+    color: @TEXT_DISABLED@;
+    border: 1px solid @BORDER_SOFT@;
+}
+
+/* 主操作按钮（应用更改）：实心霓虹青 + 深色文字，全场最亮的一个点 */
+QPushButton#PrimaryButton {
+    background: @CYAN@;
+    color: @ON_CYAN@;
+    border: 1px solid @CYAN_HOVER@;
+    font-weight: 700;
+}
+
+QPushButton#PrimaryButton:hover {
+    background: @CYAN_HOVER@;
+    border: 1px solid @CYAN_HOVER@;
+}
+
+QPushButton#PrimaryButton:pressed {
+    background: @CYAN_DEEP@;
+}
+
+QPushButton#PrimaryButton:disabled {
+    background: @BTN_DISABLED@;
+    color: @TEXT_DISABLED@;
+    border: 1px solid @BORDER_SOFT@;
+}
+
+/* 危险操作按钮（恢复系统默认）：洋红描边幽灵键，hover 时点亮 */
+QPushButton#DangerButton {
+    background: transparent;
+    color: @MAGENTA@;
+    border: 1px solid @TAG_BORDER@;
+}
+
+QPushButton#DangerButton:hover {
+    background: @TAG_BG@;
+    border: 1px solid @MAGENTA@;
+    color: @MAGENTA_HOVER@;
+}
+
+QPushButton#DangerButton:disabled {
+    background: @BTN_DISABLED@;
+    color: @TEXT_DISABLED@;
+    border: 1px solid @BORDER_SOFT@;
+}
+
+/* ---------------------------------------------------------------------------
+ *  底部操作栏 / 状态栏
+ * -------------------------------------------------------------------------*/
+QFrame#ActionBar {
+    background: @PANEL_BG@;
+    border-top: 1px solid @BORDER@;
+}
+
+QLabel#ActionHint {
+    color: @TEXT_MUTED@;
+    font-size: 12px;
+}
+
+QStatusBar#StatusBar {
+    background: @PANEL_BG@;
+    border-top: 1px solid @BORDER@;
+    color: @TEXT_MUTED@;
+}
+
+QStatusBar#StatusBar::item {
+    border: none;
+}
+
+QLabel#StatusModeLabel {
+    color: @CYAN@;
+    font-weight: 700;
+    padding-right: 10px;
+}
+
+QLabel#StatusHintLabel {
+    color: @TEXT_MUTED@;
+}
+
+/* ---------------------------------------------------------------------------
+ *  滚动条：细霓虹条，无箭头
+ * -------------------------------------------------------------------------*/
+QScrollBar:vertical {
+    background: transparent;
+    width: 10px;
+    margin: 2px 2px 2px 0;
+}
+
+QScrollBar::handle:vertical {
+    background: @SCROLL_HANDLE@;
+    border-radius: 5px;
+    min-height: 36px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background: @SCROLL_HANDLE_HOVER@;
+}
+
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical {
+    height: 0;
+    background: transparent;
+}
+
+QScrollBar::add-page:vertical,
+QScrollBar::sub-page:vertical {
+    background: transparent;
+}
+
+QScrollBar:horizontal {
+    background: transparent;
+    height: 10px;
+    margin: 0 2px 2px 2px;
+}
+
+QScrollBar::handle:horizontal {
+    background: @SCROLL_HANDLE@;
+    border-radius: 5px;
+    min-width: 36px;
+}
+
+QScrollBar::handle:horizontal:hover {
+    background: @SCROLL_HANDLE_HOVER@;
+}
+
+QScrollBar::add-line:horizontal,
+QScrollBar::sub-line:horizontal {
+    width: 0;
+    background: transparent;
+}
+
+/* ---------------------------------------------------------------------------
+ *  标准对话框（QMessageBox 等）
+ * -------------------------------------------------------------------------*/
+QMessageBox {
+    background: @DIALOG_BG@;
+}
+
+QMessageBox QLabel {
+    color: @TEXT@;
+}

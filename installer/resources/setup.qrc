@@ -1,0 +1,20 @@
+<!DOCTYPE RCC>
+<!--
+    SlexionSetup 资源清单
+    - 样式表：:/qss/setup.qss
+    - 图像：  :/img/logo_*.png（由 tools/make_app_icon.py 从主图裁切导出）
+              :/img/check.png（复选框勾选指示图，QSS 里用 image: url() 引用）
+    二进制大文件（安装内容）**不放 qrc**：那会把 60+ MB 编进 exe 的只读段，
+    每次改内容都要重链；改为打包时追加到 exe 末尾，见 tools/make_installer_package.py。
+-->
+<RCC version="1.0">
+    <qresource prefix="/qss">
+        <file alias="setup.qss">setup.qss</file>
+    </qresource>
+    <qresource prefix="/img">
+        <file alias="logo_256.png">logo_256.png</file>
+        <file alias="logo_128.png">logo_128.png</file>
+        <file alias="logo_64.png">logo_64.png</file>
+        <file alias="check.png">check.png</file>
+    </qresource>
+</RCC>

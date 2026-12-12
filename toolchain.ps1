@@ -1,0 +1,100 @@
+# ---------------------------------------------------------------------------
+#  Toolchain discovery for Slexion UUP Builder / SlexionTools.
+#
+#  Dot-source this file, then call the two resolvers:
+#
+#      . "$PSScriptRoot\toolchain.ps1"
+#      $qt = Resolve-QtKit
+#      $tc = Resolve-MsvcToolchain
+#
+#  Nothing machine specific is hard coded: the Qt kit is taken from
+#  QT_ROOT_DIR first, then from a list of conventional install locations
+#  (including a recursive search); MSVC and the Windows SDK are found by
+#  scanning the Visual Studio installation.
+# ---------------------------------------------------------------------------
+
+function Get-SortedByVersion {
+    <# Sorts directory names that look like versions, newest first. #>
+    param([object[]]$Items)
+    $Items |
+        Where-Object { $_.Name -match '^\d+(\.\d+)*$' } |
+        Sort-Object { [version]$_.Name } -Descending
+}
+
+function Resolve-QtKit {
+    <#
+      Returns the path of a Qt 6 msvc2022_64 kit, or $null when none is found.
+      Set QT_ROOT_DIR to point at a specific installation.
+    #>
+    $candidates = @()
+
+    if ($env:QT_ROOT_DIR) { $candidates += $env:QT_ROOT_DIR }
+    $candidates += @(
+        "C:\Qt\6.12.0\msvc2022_64",
+        "C:\Qt\6.11.1\msvc2022_64",
+        "D:\Qt\6.12.0\msvc2022_64",
+        "D:\Qt\6.11.1\msvc2022_64",
+        "D:\Programs\Qt\6.12.0\msvc2022_64",
+        "D:\Programs\Qt\6.11.1\msvc2022_64",
+        "Z:\Qt\6.12.0\msvc2022_64",
+        "Z:\Qt\6.11.1\msvc2022_64",
+        "Z:\Programs\Qt\6.12.0\msvc2022_64",
+        "Z:\Programs\Qt\6.11.1\msvc2022_64"
+    )
+
+    foreach ($c in $candidates) {
+        if (-not $c) { continue }
+        if (Test-Path (Join-Path $c "lib\cmake\Qt6\Qt6Config.cmake")) { return $c }
+    }
+
+    # Last resort: search the usual roots for Qt6Config.cmake.
+    foreach ($root in @("C:\Qt", "D:\Qt", "D:\Programs\Qt", "Z:\Qt", "Z:\Programs\Qt",
+                        "C:\Program Files\Qt")) {
+        if (-not (Test-Path $root)) { continue }
+        $hit = Get-ChildItem -LiteralPath $root -Filter "Qt6Config.cmake" -File -Recurse -ErrorAction SilentlyContinue |
+               Where-Object { $_.FullName -match "msvc2022_64" } | Select-Object -First 1
+        if ($hit) {
+            # ...\<version>\msvc2022_64\lib\cmake\Qt6\Qt6Config.cmake
+            return (Split-Path (Split-Path (Split-Path $hit.FullName -Parent) -Parent) -Parent)
+        }
+    }
+    return $null
+}
+
+function Resolve-MsvcToolchain {
+    <#
+      Returns a hashtable with the MSVC toolset root and the Windows SDK
+      version, e.g. @{ Msvc = "C:\...\MSVC\14.52.37025"; Sdk = "10.0.28000.0" }.
+      Returns $null when MSVC cannot be located.
+    #>
+    $roots = @(
+        "C:\Program Files\Microsoft Visual Studio",
+        "C:\Program Files (x86)\Microsoft Visual Studio"
+    )
+
+    $msvc = $null
+    foreach ($root in $roots) {
+        if (-not (Test-Path $root)) { continue }
+        # Layout: <root>\<year>\<edition>\VC\Tools\MSVC\<toolset>
+        $sets = Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue |
+                ForEach-Object {
+                    Get-ChildItem -LiteralPath $_.FullName -Directory -ErrorAction SilentlyContinue
+                } |
+                ForEach-Object {
+                    $p = Join-Path $_.FullName "VC\Tools\MSVC"
+                    if (Test-Path $p) { Get-ChildItem -LiteralPath $p -Directory -ErrorAction SilentlyContinue }
+                }
+        $hit = Get-SortedByVersion -Items @($sets) | Select-Object -First 1
+        if ($hit) { $msvc = $hit.FullName; break }
+    }
+    if (-not $msvc) { return $null }
+
+    $sdk = $null
+    $sdkRoot = "C:\Program Files (x86)\Windows Kits\10\Include"
+    if (Test-Path $sdkRoot) {
+        $sdk = (Get-SortedByVersion -Items @(Get-ChildItem -LiteralPath $sdkRoot -Directory) |
+                Select-Object -First 1).Name
+    }
+
+    return @{ Msvc = $msvc; Sdk = $sdk }
+}
