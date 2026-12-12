@@ -1,4 +1,6 @@
 [submodule "third_party/Fluent-Qt"]
 	path = third_party/Fluent-Qt
 	url = https://github.com/calvinhxx/Fluent-Qt.git
-	branch = v1.9.1
+	# 版本由 gitlink 固定在 tag v1.9.1（commit 7b21edd8）
+	# 这里不写 branch：v1.9.1 是 tag 而不是 branch，写了会让
+	# `git submodule update --remote` 直接失败。
