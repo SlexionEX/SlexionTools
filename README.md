@@ -10,6 +10,12 @@ UI 控件层使用 [Fluent-Qt](https://github.com/calvinhxx/Fluent-Qt)（MIT，�
 > **修改前务必备份！** 首次使用请先点击主界面的「备份注册表」生成 `.reg` 文件。
 > 建议先在虚拟机或系统还原点保护下测试。
 
+## 安装器预览
+
+| 安装首屏 | 卸载确认 |
+|---|---|
+| ![安装首屏](docs/screenshot_install.png) | ![卸载确认](docs/screenshot_uninstall.png) |
+
 ---
 
 ## 〇、开源速览

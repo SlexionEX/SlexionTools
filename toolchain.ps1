@@ -96,11 +96,69 @@ function Resolve-MsvcToolchain {
     if (-not $msvc) { return $null }
 
     $sdk = $null
-    $sdkRoot = "C:\Program Files (x86)\Windows Kits\10\Include"
-    if (Test-Path $sdkRoot) {
-        $sdk = (Get-SortedByVersion -Items @(Get-ChildItem -LiteralPath $sdkRoot -Directory) |
+    $sdkIncludeRoot = "C:\Program Files (x86)\Windows Kits\10\Include"
+    if (Test-Path -LiteralPath $sdkIncludeRoot -ErrorAction SilentlyContinue) {
+        $sdk = (Get-SortedByVersion -Items @(Get-ChildItem -LiteralPath $sdkIncludeRoot -Directory -ErrorAction SilentlyContinue) |
                 Select-Object -First 1).Name
     }
 
-    return @{ Msvc = $msvc; Sdk = $sdk }
+    # The kit root (bin / Include / Lib live under it)
+    $sdkRoot = "C:\Program Files (x86)\Windows Kits\10"
+
+    return @{ Msvc = $msvc; Sdk = $sdk; SdkRoot = $sdkRoot }
+}
+
+function Resolve-CmakeExe {
+    <#
+      Returns the path of cmake.exe, or $null when it is only available via PATH.
+      Override with the CMAKE_EXE environment variable.
+    #>
+    if ($env:CMAKE_EXE -and (Test-Path -LiteralPath $env:CMAKE_EXE -ErrorAction SilentlyContinue)) {
+        return $env:CMAKE_EXE
+    }
+
+    $candidates = @(
+        "C:\Program Files\CMake\bin\cmake.exe",
+        "C:\Program Files (x86)\CMake\bin\cmake.exe"
+    )
+    foreach ($c in $candidates) {
+        if (Test-Path -LiteralPath $c -ErrorAction SilentlyContinue) { return $c }
+    }
+
+    # Qt ships a CMake build too
+    $qt = Resolve-QtKit
+    if ($qt) {
+        $qtBin = Join-Path (Split-Path (Split-Path $qt -Parent) -Parent) "Tools\CMake_64\bin\cmake.exe" -ErrorAction SilentlyContinue
+        if ($qtBin -and (Test-Path -LiteralPath $qtBin -ErrorAction SilentlyContinue)) { return $qtBin }
+    }
+
+    return "cmake"   # rely on PATH
+}
+
+function Resolve-NinjaExe {
+    <#
+      Returns the path of ninja.exe, or $null when it cannot be found.
+      Override with the NINJA_EXE environment variable.
+    #>
+    if ($env:NINJA_EXE -and (Test-Path -LiteralPath $env:NINJA_EXE -ErrorAction SilentlyContinue)) {
+        return $env:NINJA_EXE
+    }
+
+    $candidates = @(
+        "C:\Program Files\CMake\bin\ninja.exe",
+        "C:\Program Files (x86)\CMake\bin\ninja.exe"
+    )
+    foreach ($c in $candidates) {
+        if (Test-Path -LiteralPath $c -ErrorAction SilentlyContinue) { return $c }
+    }
+
+    # Qt ships Ninja under <qt-root>\Tools\Ninja
+    $qt = Resolve-QtKit
+    if ($qt) {
+        $toolsRoot = Split-Path (Split-Path $qt -Parent) -Parent
+        $ninja = Join-Path $toolsRoot "Tools\Ninja\ninja.exe" -ErrorAction SilentlyContinue
+        if ($ninja -and (Test-Path -LiteralPath $ninja -ErrorAction SilentlyContinue)) { return $ninja }
+    }
+
+    return $null
 }
