@@ -107,7 +107,34 @@ option(SLEXIONTOOLS_CONSOLE "构建为控制台程序（便于查看调试输出
 
 # -----------------------------------------------------------------------------
 # 查找 Qt6（只需要 Core / Gui / Widgets，禁止 Qt Quick / QML）
+#
+# Qt 的定位顺序：
+#   1. -DCMAKE_PREFIX_PATH=...（命令行显式指定）
+#   2. 环境变量 QT_ROOT_DIR
+#   3. toolchain.ps1 自动探测（仅 Windows；它会扫描常见的 Qt 安装位置）
+# 都不行时 find_package 会给出明确报错。
 # -----------------------------------------------------------------------------
+if(WIN32 AND NOT DEFINED CMAKE_PREFIX_PATH)
+    if(DEFINED ENV{QT_ROOT_DIR})
+        set(CMAKE_PREFIX_PATH "$ENV{QT_ROOT_DIR}" CACHE PATH "Qt 6 kit" FORCE)
+    elseif(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/toolchain.ps1")
+        # toolchain.ps1 只做探测，不改任何全局状态
+        find_program(SLEXION_PWSH NAMES pwsh powershell)
+        if(SLEXION_PWSH)
+            execute_process(
+                COMMAND "${SLEXION_PWSH}" -NoProfile -ExecutionPolicy Bypass
+                        -Command ". '${CMAKE_CURRENT_SOURCE_DIR}/toolchain.ps1'; Resolve-QtKit"
+                OUTPUT_VARIABLE _slexion_qt
+                OUTPUT_STRIP_TRAILING_WHITESPACE
+                ERROR_QUIET)
+            if(_slexion_qt AND EXISTS "${_slexion_qt}/lib/cmake/Qt6/Qt6Config.cmake")
+                set(CMAKE_PREFIX_PATH "${_slexion_qt}" CACHE PATH "Qt 6 kit" FORCE)
+                message(STATUS "Qt 6 kit auto-detected: ${_slexion_qt}")
+            endif()
+        endif()
+    endif()
+endif()
+
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets)
 
 # 关闭不需要的 Qt 附加模块，确保不会误引入 Quick/QML

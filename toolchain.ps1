@@ -1,4 +1,4 @@
-# ---------------------------------------------------------------------------
+﻿# ---------------------------------------------------------------------------
 #  Toolchain discovery for Slexion UUP Builder / SlexionTools.
 #
 #  Dot-source this file, then call the two resolvers:
@@ -44,13 +44,19 @@ function Resolve-QtKit {
 
     foreach ($c in $candidates) {
         if (-not $c) { continue }
-        if (Test-Path (Join-Path $c "lib\cmake\Qt6\Qt6Config.cmake")) { return $c }
+        # A drive letter may not be mapped in this session (network shares).
+        # Join-Path throws on a missing drive, which would abort the whole
+        # scan, so probe the drive first and swallow any path error.
+        if (-not (Test-Path -LiteralPath $c -ErrorAction SilentlyContinue)) { continue }
+        $probe = Join-Path $c "lib\cmake\Qt6\Qt6Config.cmake" -ErrorAction SilentlyContinue
+        if (-not $probe) { continue }
+        if (Test-Path -LiteralPath $probe -ErrorAction SilentlyContinue) { return $c }
     }
 
     # Last resort: search the usual roots for Qt6Config.cmake.
     foreach ($root in @("C:\Qt", "D:\Qt", "D:\Programs\Qt", "Z:\Qt", "Z:\Programs\Qt",
                         "C:\Program Files\Qt")) {
-        if (-not (Test-Path $root)) { continue }
+        if (-not (Test-Path -LiteralPath $root -ErrorAction SilentlyContinue)) { continue }
         $hit = Get-ChildItem -LiteralPath $root -Filter "Qt6Config.cmake" -File -Recurse -ErrorAction SilentlyContinue |
                Where-Object { $_.FullName -match "msvc2022_64" } | Select-Object -First 1
         if ($hit) {
@@ -74,7 +80,7 @@ function Resolve-MsvcToolchain {
 
     $msvc = $null
     foreach ($root in $roots) {
-        if (-not (Test-Path $root)) { continue }
+        if (-not (Test-Path -LiteralPath $root -ErrorAction SilentlyContinue)) { continue }
         # Layout: <root>\<year>\<edition>\VC\Tools\MSVC\<toolset>
         $sets = Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue |
                 ForEach-Object {
